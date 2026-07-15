@@ -1,0 +1,75 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PHP/JS CRUD API",
+    "version": "1.0.0",
+    "description": "API REST de usuários do projeto PHP + JavaScript HTTP CRUD."
+  },
+  "servers": [{ "url": "http://localhost:8000" }],
+  "paths": {
+    "/api/users": {
+      "get": {
+        "summary": "Listar usuários",
+        "responses": {
+          "200": {
+            "description": "Lista de usuários",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserList" } } }
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar usuário",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserInput" } } } },
+        "responses": {
+          "201": { "description": "Usuário criado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      },
+      "put": {
+        "summary": "Substituir usuário",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserInput" } } } },
+        "responses": {
+          "200": { "description": "Usuário atualizado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Atualizar parcialmente um usuário",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserPatch" } } } },
+        "responses": {
+          "200": { "description": "Usuário atualizado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Excluir usuário",
+        "parameters": [{ "$ref": "#/components/parameters/UserId" }],
+        "responses": {
+          "200": { "description": "Usuário excluído", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "UserId": { "name": "id", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+    },
+    "schemas": {
+      "User": { "type": "object", "required": ["id", "name", "age", "email"], "properties": { "id": { "type": "integer", "example": 1 }, "name": { "type": "string", "example": "João" }, "age": { "type": "integer", "minimum": 1, "maximum": 150, "example": 25 }, "email": { "type": "string", "format": "email", "example": "joao@email.com" } } },
+      "UserInput": { "type": "object", "required": ["name", "age", "email"], "properties": { "name": { "type": "string" }, "age": { "type": "integer", "minimum": 1, "maximum": 150 }, "email": { "type": "string", "format": "email" } } },
+      "UserPatch": { "type": "object", "minProperties": 1, "properties": { "name": { "type": "string" }, "age": { "type": "integer", "minimum": 1, "maximum": 150 }, "email": { "type": "string", "format": "email" } } },
+      "UserList": { "type": "object", "required": ["users"], "properties": { "users": { "type": "array", "items": { "$ref": "#/components/schemas/User" } } } },
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" } } }
+    },
+    "responses": {
+      "BadRequest": { "description": "Requisição inválida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Usuário não encontrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    }
+  }
+}
